@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HM LCS Script — Desenvolvedores</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: sans-serif;
+      background: #F0F4FF;
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* HEADER */
+    .hm-header {
+      background: #1565C0;
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 12px 12px 0 0;
+    }
+    .hm-logo {
+      width: 44px; height: 44px;
+      background: white;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; color: #1565C0; letter-spacing: 0.5px;
+    }
+    .hm-title { font-size: 20px; font-weight: 600; }
+    .hm-subtitle { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+    /* BODY */
+    .hm-body {
+      background: white;
+      padding: 24px;
+      border-radius: 0 0 12px 12px;
+      border: 1px solid #DDEAFF;
+      border-top: none;
+    }
+
+    /* FILTROS */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 1.5px solid #1565C0;
+      background: transparent;
+      color: #1565C0;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .filter-btn:hover { background: #E6F1FB; }
+    .filter-btn.active { background: #1565C0; color: white; }
+
+    /* STATS */
+    .stats-row { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1; min-width: 90px;
+      background: #F4F8FF;
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .stat-num { font-size: 24px; font-weight: 700; color: #1565C0; }
+    .stat-label { font-size: 11px; color: #666; margin-top: 2px; }
+
+    /* GRID */
+    .dev-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .dev-card {
+      background: white;
+      border: 1px solid #DDEAFF;
+      border-radius: 12px;
+      padding: 16px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .dev-card:hover {
+      border-color: #1565C0;
+      box-shadow: 0 2px 10px rgba(21,101,192,0.1);
+    }
+    .dev-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .dev-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .av-junior { background: #EAF3DE; color: #3B6D11; }
+    .av-pleno  { background: #E6F1FB; color: #185FA5; }
+    .av-senior { background: #FAEEDA; color: #854F0B; }
+
+    .dev-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+    .dev-tech { font-size: 12px; color: #666; margin-top: 2px; }
+    .dev-footer {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid #EEF3FF;
+    }
+    .level-badge {
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 10px;
+    }
+    .badge-junior { background: #EAF3DE; color: #3B6D11; }
+    .badge-pleno  { background: #E6F1FB; color: #185FA5; }
+    .badge-senior { background: #FAEEDA; color: #854F0B; }
+    .dev-id { font-size: 11px; color: #aaa; }
+
+    .empty-state {
+      text-align: center; padding: 48px 20px;
+      color: #888; font-size: 14px; grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hm-header">
+      <div class="hm-logo">HM</div>
+      <div>
+        <div class="hm-title">LCS Script — Desenvolvedores</div>
+        <div class="hm-subtitle">Sistema de gestão de equipe técnica</div>
+      </div>
+    </div>
+    <div class="hm-body">
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="stats-row" id="statsRow"></div>
+      <div class="dev-grid" id="devGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+      { id: 1,  nome: "Ana Souza",       nivel: "Junior", tecnologia: "HTML / CSS" },
+      { id: 2,  nome: "Bruno Lima",       nivel: "Pleno",  tecnologia: "React / Node.js" },
+      { id: 3,  nome: "Carla Mendes",     nivel: "Senior", tecnologia: "Java / Spring" },
+      { id: 4,  nome: "Diego Rocha",      nivel: "Junior", tecnologia: "Python / Django" },
+      { id: 5,  nome: "Elena Castro",     nivel: "Pleno",  tecnologia: "Vue.js / PHP" },
+      { id: 6,  nome: "Felipe Torres",    nivel: "Senior", tecnologia: "Go / Kubernetes" },
+      { id: 7,  nome: "Gabriela Nunes",   nivel: "Junior", tecnologia: "JavaScript" },
+      { id: 8,  nome: "Henrique Pires",   nivel: "Pleno",  tecnologia: "Angular / .NET" },
+      { id: 9,  nome: "Isabela Ferraz",   nivel: "Senior", tecnologia: "AWS / DevOps" },
+      { id: 10, nome: "João Vitor",       nivel: "Pleno",  tecnologia: "React / GraphQL" },
+    ];
+
+    const filtros = ["Todos", "Junior", "Pleno", "Senior"];
+    let filtroAtivo = "Todos";
+
+    function iniciais(nome) {
+      return nome.split(" ").slice(0, 2).map(n => n[0]).join("").toUpperCase();
+    }
+
+    function renderFiltros() {
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = "";
+      filtros.forEach(f => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn" + (f === filtroAtivo ? " active" : "");
+        btn.textContent = f;
+        btn.onclick = () => { filtroAtivo = f; render(); };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderStats(lista) {
+      const counts = { Junior: 0, Pleno: 0, Senior: 0 };
+      lista.forEach(d => counts[d.nivel]++);
+      document.getElementById("statsRow").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-num">${lista.length}</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:#3B6D11">${counts.Junior}</div>
+          <div class="stat-label">Júnior</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:#185FA5">${counts.Pleno}</div>
+          <div class="stat-label">Pleno</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:#854F0B">${counts.Senior}</div>
+          <div class="stat-label">Sênior</div>
+        </div>
+      `;
+    }
+
+    function renderGrid(lista) {
+      const grid = document.getElementById("devGrid");
+      if (!lista.length) {
+        grid.innerHTML = '<div class="empty-state">Nenhum desenvolvedor encontrado.</div>';
+        return;
+      }
+      grid.innerHTML = lista.map(dev => `
+        <div class="dev-card">
+          <div class="dev-top">
+            <div class="dev-avatar av-${dev.nivel.toLowerCase()}">${iniciais(dev.nome)}</div>
+            <div>
+              <div class="dev-name">${dev.nome}</div>
+              <div class="dev-tech">${dev.tecnologia}</div>
+            </div>
+          </div>
+          <div class="dev-footer">
+            <span class="level-badge badge-${dev.nivel.toLowerCase()}">${dev.nivel}</span>
+            <span class="dev-id">#${String(dev.id).padStart(3, "0")}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function render() {
+      const lista = filtroAtivo === "Todos"
+        ? data
+        : data.filter(d => d.nivel === filtroAtivo);
+      renderFiltros();
+      renderStats(lista);
+      renderGrid(lista);
+    }
+
+    render();
+  </script>
+</body>
+</html>
